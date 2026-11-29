@@ -20,31 +20,19 @@ export default function LoginPage() {
       setError(result.message);
       return;
     }
-    navigate(result.role === 'admin' ? '/admin/destinasi' : '/');
-  };
-
-  const fillDemoAccount = (type) => {
-    setError('');
-    if (type === 'admin') {
-      setEmail('admin@jogjarute.id');
-      setPassword('admin123');
-    } else {
-      setEmail('raka.pratama@email.com');
-      setPassword('password123');
-    }
+    navigate(result.role === 'admin' ? '/admin' : '/');
   };
 
   return (
     <div className="min-h-screen bg-[#FAF9F6] flex flex-col justify-center px-4 py-12">
       <div className="max-w-md w-full mx-auto space-y-6">
-        {/* Brand Header */}
         <div className="text-center space-y-2">
           <Link to="/" className="inline-flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-emerald-900 text-white flex items-center justify-center font-semibold">
-              J.
+              K.
             </div>
             <span className="font-semibold tracking-tight text-stone-900 text-xl">
-              Jogja<span className="text-emerald-800">Rute</span>
+              Kelana <span className="text-emerald-800">Jogja</span>
             </span>
           </Link>
           <h1 className="text-2xl font-semibold text-stone-900 pt-2">Selamat Datang Kembali</h1>
@@ -53,7 +41,6 @@ export default function LoginPage() {
           </p>
         </div>
 
-        {/* Form Card */}
         <div className="bg-white border border-stone-200/90 rounded-3xl p-6 sm:p-8 space-y-5">
           {error && (
             <div className="flex items-center gap-2 p-3 rounded-xl bg-red-50 text-red-700 text-xs">
@@ -79,9 +66,7 @@ export default function LoginPage() {
             </div>
 
             <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-medium text-stone-700">Password</label>
-              </div>
+              <label className="text-xs font-medium text-stone-700 block mb-1.5">Password</label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
@@ -109,31 +94,10 @@ export default function LoginPage() {
               Masuk ke Akun <ArrowRight className="w-4 h-4" />
             </button>
           </form>
-
-          {/* Akun Demo Cepat */}
-          <div className="pt-3 border-t border-stone-100 space-y-2">
-            <p className="text-[11px] text-stone-400 text-center">Isi cepat akun uji coba:</p>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => fillDemoAccount('buyer')}
-                className="py-1.5 px-3 rounded-lg bg-[#FAF9F6] border border-stone-200 text-[11px] font-medium text-stone-700 hover:bg-stone-100"
-              >
-                Demo Pembeli
-              </button>
-              <button
-                type="button"
-                onClick={() => fillDemoAccount('admin')}
-                className="py-1.5 px-3 rounded-lg bg-[#FAF9F6] border border-stone-200 text-[11px] font-medium text-emerald-900 hover:bg-stone-100"
-              >
-                Demo Admin
-              </button>
-            </div>
-          </div>
         </div>
 
         <p className="text-center text-xs text-stone-600">
-          Belum punya akun JogjaRute?{' '}
+          Belum punya akun Kelana Jogja?{' '}
           <Link to="/daftar" className="font-semibold text-emerald-900 hover:underline">
             Daftar sekarang
           </Link>

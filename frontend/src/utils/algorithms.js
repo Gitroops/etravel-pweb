@@ -1,15 +1,18 @@
 import { ZONE_TRAVEL_MINUTES } from '../data/initialData';
 
-// 1. Algoritma Wisata Populer (Weighted Popularity Score)
 export function getPopularDestinations(publishedDestinations, promos) {
   const today = new Date().toISOString().split('T')[0];
 
   return [...publishedDestinations]
     .map((dest) => {
       const hasActivePromo = promos.some(
-        (p) => p.destinationId === dest.id && p.isPublished && p.startDate <= today && p.endDate >= today && p.usedQuota < p.quota
+        (p) =>
+          p.destinationId === dest.id &&
+          p.isPublished &&
+          p.startDate <= today &&
+          p.endDate >= today &&
+          p.usedQuota < p.quota
       );
-      // Bobot: Bookings (50%), Rating (30%), Views (15%), Active Promo Boost (5%)
       const popularityScore =
         dest.bookingsCount * 0.5 +
         dest.rating * 40 +
@@ -21,7 +24,6 @@ export function getPopularDestinations(publishedDestinations, promos) {
     .sort((a, b) => b.popularityScore - a.popularityScore);
 }
 
-// Konversi "HH:MM" ke menit sejak 00:00
 export function timeToMinutes(timeStr) {
   if (!timeStr) return 0;
   const [h, m] = timeStr.split(':').map(Number);
@@ -39,14 +41,12 @@ export function getTravelMinutes(zoneA, zoneB) {
   return ZONE_TRAVEL_MINUTES[`${zoneA}-${zoneB}`] || 50;
 }
 
-// 2. Rekomendasi Pengelompokan Otomatis (Max 2 Destinasi per Hari berdasarkan Zona & Durasi)
 export function autoGroupDestinations(selectedDestinations) {
   const remaining = [...selectedDestinations];
   const groups = [];
 
   while (remaining.length > 0) {
     const first = remaining.shift();
-    // Cari pasangan terbaik: zona sama/berdekatan & total waktu tempuh <= 65 menit
     let bestPartnerIdx = -1;
     let lowestTravel = Infinity;
 
@@ -60,7 +60,6 @@ export function autoGroupDestinations(selectedDestinations) {
 
     if (bestPartnerIdx !== -1) {
       const partner = remaining.splice(bestPartnerIdx, 1)[0];
-      // Urutkan berdasarkan jam buka paling pagi
       const pair = [first, partner].sort((a, b) => timeToMinutes(a.openTime) - timeToMinutes(b.openTime));
       groups.push(pair);
     } else {
@@ -71,8 +70,8 @@ export function autoGroupDestinations(selectedDestinations) {
   return groups;
 }
 
-// 3. Validasi Lengkap Jadwal Satu Hari
-export function validateDaySchedule(dayGroup, dateStr, visitTimes) {
+// Validasi Jadwal Harian + Cek Duplikasi Tanggal Antar Hari
+export function validateDaySchedule(dayGroup, dateStr, visitTimes, dayIdx = 0, allDayDates = {}) {
   const errors = [];
   const warnings = [];
   const today = new Date().toISOString().split('T')[0];
@@ -84,6 +83,16 @@ export function validateDaySchedule(dayGroup, dateStr, visitTimes) {
 
   if (dateStr < today) {
     errors.push('Tanggal tidak valid: tidak dapat memilih tanggal di masa lalu.');
+  }
+
+  // Cek apakah tanggal ini sudah dipakai oleh hari lain
+  const duplicateDayIndex = Object.entries(allDayDates).find(
+    ([otherIdx, otherDate]) => Number(otherIdx) !== dayIdx && otherDate === dateStr
+  );
+  if (duplicateDayIndex) {
+    errors.push(
+      `Tanggal bentrok: Tanggal ini sudah dipilih untuk Hari ke-${Number(duplicateDayIndex[0]) + 1}. Setiap hari perjalanan harus memiliki tanggal berbeda.`
+    );
   }
 
   let travelMinutes = 0;
@@ -109,7 +118,6 @@ export function validateDaySchedule(dayGroup, dateStr, visitTimes) {
       );
     }
 
-    // Validasi antar destinasi ke-1 dan ke-2 di hari yang sama
     if (index === 1) {
       const prevDest = dayGroup[0];
       const prevStart = timeToMinutes(visitTimes[prevDest.id]);

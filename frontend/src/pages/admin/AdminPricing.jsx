@@ -1,18 +1,21 @@
 import { useState } from 'react';
-import { Globe, EyeOff } from 'lucide-react';
+import { Globe, EyeOff, Pencil, Trash2 } from 'lucide-react';
 import { useTravel } from '../../context/TravelContext';
 import { formatRupiah } from '../../utils/formatters';
 
 const DAYS = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+
+const DEFAULT_DAILY = {
+  Senin: 50000, Selasa: 50000, Rabu: 50000, Kamis: 50000, Jumat: 50000, Sabtu: 65000, Minggu: 65000
+};
 
 export default function AdminPricing() {
   const { destinations, pricingList, setPricingList } = useTravel();
   const [selectedDestId, setSelectedDestId] = useState(destinations[0]?.id || '');
   const [samePrice, setSamePrice] = useState(true);
   const [quotaPerDay, setQuotaPerDay] = useState(100);
-  const [dailyPrices, setDailyPrices] = useState({
-    Senin: 50000, Selasa: 50000, Rabu: 50000, Kamis: 50000, Jumat: 50000, Sabtu: 65000, Minggu: 65000
-  });
+  const [dailyPrices, setDailyPrices] = useState(DEFAULT_DAILY);
+  const [editingPricingId, setEditingPricingId] = useState(null);
 
   const handleSamePriceToggle = (checked) => {
     setSamePrice(checked);
@@ -44,13 +47,28 @@ export default function AdminPricing() {
         destinationId: selectedDestId,
         isPublished: publishStatus,
         samePriceAllDays: samePrice,
-        dailyPrices,
+        dailyPrices: { ...dailyPrices },
         quotaPerDay: Number(quotaPerDay)
       };
       return exists
         ? prev.map((p) => (p.destinationId === selectedDestId ? payload : p))
         : [...prev, payload];
     });
+    setEditingPricingId(null);
+  };
+
+  const handleEditPricing = (item) => {
+    setEditingPricingId(item.id);
+    setSelectedDestId(item.destinationId);
+    setSamePrice(item.samePriceAllDays);
+    setQuotaPerDay(item.quotaPerDay);
+    setDailyPrices({ ...item.dailyPrices });
+  };
+
+  const handleDeletePricing = (id) => {
+    if (!window.confirm('Hapus pengaturan harga & ketersediaan destinasi ini?')) return;
+    setPricingList((prev) => prev.filter((p) => p.id !== id));
+    if (editingPricingId === id) setEditingPricingId(null);
   };
 
   const togglePublish = (destinationId) => {
@@ -64,18 +82,23 @@ export default function AdminPricing() {
       <div>
         <h1 className="text-xl font-semibold text-stone-900">Manajemen Ketersediaan & Harga Tiket</h1>
         <p className="text-xs text-stone-500">
-          Atur tarif harian (weekday/weekend) dan publikasikan agar destinasi muncul di halaman Pembeli.
+          Atur tarif harian (weekday/weekend), kuota harian, serta publikasikan agar muncul di sisi Pembeli.
         </p>
       </div>
 
       <div className="bg-white border border-stone-200 rounded-2xl p-5 space-y-4">
+        <h2 className="text-sm font-semibold text-stone-900">
+          {editingPricingId ? 'Edit Tarif & Ketersediaan' : 'Atur Tarif & Ketersediaan Baru'}
+        </h2>
+
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
           <div>
             <label className="text-stone-500 block mb-1">Pilih Destinasi dari Master Data</label>
             <select
+              disabled={Boolean(editingPricingId)}
               value={selectedDestId}
               onChange={(e) => setSelectedDestId(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white"
+              className="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white disabled:bg-stone-100"
             >
               {destinations.map((d) => (
                 <option key={d.id} value={d.id}>{d.name}</option>
@@ -86,6 +109,7 @@ export default function AdminPricing() {
             <label className="text-stone-500 block mb-1">Ketersediaan Kuota Tiket per Hari</label>
             <input
               type="number"
+              min="1"
               value={quotaPerDay}
               onChange={(e) => setQuotaPerDay(e.target.value)}
               className="w-full px-3 py-2 rounded-xl border border-stone-200"
@@ -122,7 +146,7 @@ export default function AdminPricing() {
             onClick={() => handleSaveAndPublish(true)}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-900 text-white text-xs font-medium"
           >
-            <Globe className="w-3.5 h-3.5" /> Simpan & Publikasikan ke Pembeli
+            <Globe className="w-3.5 h-3.5" /> Simpan & Publikasikan
           </button>
           <button
             onClick={() => handleSaveAndPublish(false)}
@@ -130,10 +154,18 @@ export default function AdminPricing() {
           >
             Simpan sebagai Draft
           </button>
+          {editingPricingId && (
+            <button
+              onClick={() => setEditingPricingId(null)}
+              className="px-4 py-2 rounded-xl text-xs text-stone-500 hover:bg-stone-100"
+            >
+              Batal Edit
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Daftar Status Publikasi */}
+      {/* Daftar Status Publikasi dengan Tombol Edit & Hapus */}
       <div className="bg-white border border-stone-200 rounded-2xl overflow-x-auto">
         <table className="w-full text-left text-xs">
           <thead className="bg-stone-50 border-b border-stone-200 text-stone-500">
@@ -165,12 +197,26 @@ export default function AdminPricing() {
                       {p.isPublished ? 'Dipublikasikan' : 'Draft'}
                     </span>
                   </td>
-                  <td className="p-3.5 text-right">
+                  <td className="p-3.5 text-right space-x-1">
                     <button
                       onClick={() => togglePublish(p.destinationId)}
-                      className="inline-flex items-center gap-1 px-3 py-1 rounded-lg border border-stone-200 hover:bg-stone-50"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-stone-200 hover:bg-stone-50"
                     >
-                      {p.isPublished ? <><EyeOff className="w-3 h-3" /> Tarik</> : <><Globe className="w-3 h-3" /> Publikasikan</>}
+                      {p.isPublished ? <><EyeOff className="w-3 h-3" /> Tarik</> : <><Globe className="w-3 h-3" /> Publikasi</>}
+                    </button>
+                    <button
+                      onClick={() => handleEditPricing(p)}
+                      title="Edit Harga"
+                      className="p-1.5 text-stone-500 hover:text-stone-900"
+                    >
+                      <Pencil className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      onClick={() => handleDeletePricing(p.id)}
+                      title="Hapus Harga"
+                      className="p-1.5 text-stone-400 hover:text-red-600"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </td>
                 </tr>

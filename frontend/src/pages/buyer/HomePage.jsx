@@ -6,8 +6,6 @@ import { getPopularDestinations } from '../../utils/algorithms';
 import { getActivePromo } from '../../utils/formatters';
 import DestinationCard from '../../components/common/DestinationCard';
 
-
-
 export default function HomePage() {
   const { currentUser, publishedDestinations, promos, articles } = useTravel();
   const [selectedArticle, setSelectedArticle] = useState(null);
@@ -21,7 +19,7 @@ export default function HomePage() {
       <section className="bg-white border border-stone-200/90 rounded-3xl p-6 sm:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="max-w-xl space-y-3">
           <p className="text-xs uppercase tracking-widest text-emerald-800 font-semibold">
-            Yogyakarta Curated Travel
+            Kelana Jogja · Curated Travel
           </p>
           <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-stone-900">
             Sugeng Rawuh, {currentUser?.name || 'Wisatawan'}
@@ -57,7 +55,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Rekomendasi Wisata Populer (Algoritma) */}
+      {/* Rekomendasi Wisata Populer */}
       <section className="space-y-5">
         <div className="flex items-end justify-between">
           <div>
@@ -139,8 +137,14 @@ export default function HomePage() {
 
       {/* Modal Detail Artikel */}
       {selectedArticle && (
-        <div className="fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 max-h-[85vh] overflow-y-auto">
+        <div
+          onClick={() => setSelectedArticle(null)}
+          className="fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 max-h-[85vh] overflow-y-auto"
+          >
             <div className="flex justify-between items-start gap-4">
               <div>
                 <span className="text-xs text-stone-400">

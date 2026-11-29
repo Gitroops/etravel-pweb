@@ -1,10 +1,10 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Compass, Search, ShoppingBag, ReceiptText, User, ShieldCheck } from 'lucide-react';
+import { Compass, Search, ShoppingBag, ReceiptText, User } from 'lucide-react';
 import { useTravel } from '../../context/TravelContext';
 
 export default function Navbar() {
   const { pathname } = useLocation();
-  const { cart, setRole, currentUser } = useTravel();
+  const { cart, currentUser } = useTravel();
 
   const navItems = [
     { to: '/', label: 'Beranda', icon: Compass },
@@ -19,10 +19,10 @@ export default function Navbar() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-lg bg-emerald-900 text-white flex items-center justify-center font-semibold text-sm">
-            J.
+            K.
           </div>
           <span className="font-semibold tracking-tight text-stone-900 text-lg">
-            Jogja<span className="text-emerald-800">Rute</span>
+            Kelana <span className="text-emerald-800">Jogja</span>
           </span>
         </Link>
 
@@ -55,18 +55,11 @@ export default function Navbar() {
           {!currentUser && (
             <Link
               to="/login"
-              className="px-3.5 py-1.5 rounded-lg bg-emerald-900 text-white text-xs font-medium hover:bg-emerald-800 transition"
+              className="px-4 py-2 rounded-xl bg-emerald-900 text-white text-xs font-medium hover:bg-emerald-800 transition"
             >
               Masuk
             </Link>
           )}
-          <button
-            onClick={() => setRole('admin')}
-            className="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border border-stone-300 text-stone-700 hover:bg-stone-100 transition"
-          >
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-800" />
-            Mode Admin
-          </button>
         </div>
       </div>
 

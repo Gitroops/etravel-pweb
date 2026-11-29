@@ -48,14 +48,13 @@ export default function RegisterPage() {
   return (
     <div className="min-h-screen bg-[#FAF9F6] flex flex-col justify-center px-4 py-12">
       <div className="max-w-md w-full mx-auto space-y-6">
-        {/* Brand Header */}
         <div className="text-center space-y-2">
           <Link to="/" className="inline-flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-emerald-900 text-white flex items-center justify-center font-semibold">
-              J.
+              K.
             </div>
             <span className="font-semibold tracking-tight text-stone-900 text-xl">
-              Jogja<span className="text-emerald-800">Rute</span>
+              Kelana <span className="text-emerald-800">Jogja</span>
             </span>
           </Link>
           <h1 className="text-2xl font-semibold text-stone-900 pt-2">Buat Akun Baru</h1>
@@ -64,7 +63,6 @@ export default function RegisterPage() {
           </p>
         </div>
 
-        {/* Form Card */}
         <div className="bg-white border border-stone-200/90 rounded-3xl p-6 sm:p-8 space-y-5">
           {error && (
             <div className="flex items-center gap-2 p-3 rounded-xl bg-red-50 text-red-700 text-xs">
